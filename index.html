@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<!--
+  index.html is the CONTENT of the site: the words, links and shapes.
+  style.css  is the LOOK:     colors, sizes, layout.
+  script.js  is the BEHAVIOR: anything that moves or reacts to a click.
+
+  Good first edits: change the <h1>, or add a row to the "Things I make" list.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Thomas's website</title>
+  <meta name="claude:search" content="A clean, minimal personal website with a large live steel dive watch on its first screen. The watch doubles as a small timing game: stop the orange hand at twelve. Below it are a list of projects and a section with switches that turn the page's own CSS and JavaScript off to show how a website works. Also: personal homepage, portfolio starter.">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="style.css" id="styles">
+</head>
+<body>
+
+  <!-- ===== Top of the page: intro, game and watch ===== -->
+  <section class="hero">
+    <div class="intro">
+      <nav>
+        <a href="#things">Things I make</a>
+        <a href="#how">How this works</a>
+      </nav>
+
+      <div>
+        <h1>Hi, I'm Thomas.</h1>
+        <p>This is where I put the things I build. The first one is already here: it's the watch.</p>
+
+        <h2>Stop at twelve</h2>
+        <p id="message" aria-live="polite">Stop the orange hand at 12. Every hit makes it faster.</p>
+        <button id="play" class="main-button">Start</button>
+        <p class="small">Best streak: <span id="best">0</span></p>
+      </div>
+    </div>
+
+    <!-- The watch is an SVG: a picture made of shapes written as code.
+         The center of the dial is x=0, y=0. Left and up are negative.
+         Shapes are painted in order, so later ones sit on top. -->
+    <div class="watch">
+      <svg viewBox="-267 -400 534 800" width="300" role="img" aria-label="A steel dive watch showing the current time">
+        <defs>
+          <!-- One row of bracelet links, repeated to fill the bracelet -->
+          <pattern id="links" x="-113" y="-400" width="226" height="34.500" patternUnits="userSpaceOnUse">
+            <rect class="gap" width="226" height="35"/>
+            <rect class="steel" x="1" y="2" width="52" height="31" rx="6"/>
+            <rect class="steel" x="173" y="2" width="52" height="31" rx="6"/>
+            <rect class="bright" x="56" y="2" width="36" height="31" rx="9"/>
+            <rect class="bright" x="134" y="2" width="36" height="31" rx="9"/>
+            <rect class="bright" x="95" y="-15.250" width="36" height="31" rx="9"/>
+            <rect class="bright" x="95" y="19.250" width="36" height="31" rx="9"/>
+          </pattern>
+          <!-- One side of the case. The other side is this one, mirrored -->
+          <g id="case-side">
+            <path class="case" d="M-144 -293Q-138 -304 -125 -304Q-109 -303 -108 -293Q-109 -235 -122 -200V200Q-109 235 -108 293Q-109 303 -125 304Q-138 304 -144 293L-215 105V-105Z"/>
+            <path class="shine" d="M-133 -281L-182 -160M-133 281L-182 160"/>
+          </g>
+        </defs>
+
+        <!-- Bracelet, case and crown -->
+        <rect class="bracelet" x="-113" y="-400" width="226" height="800" fill="url(#links)"/>
+        <rect class="end-link" x="-116" y="-301" width="232" height="602"/>
+        <g class="end-piece">
+          <rect x="-57" y="-296" width="36" height="592" rx="8"/>
+          <rect x="-18" y="-296" width="36" height="592" rx="8"/>
+          <rect x="21" y="-296" width="36" height="592" rx="8"/>
+        </g>
+        <rect class="crown" x="225" y="-21" width="40" height="42" rx="5" transform="rotate(24)"/>
+        <use href="#case-side"/>
+        <use href="#case-side" transform="scale(-1 1)"/>
+
+        <!-- Bezel. script.js adds the dots -->
+        <circle class="bezel-edge" r="236"/>
+        <circle class="teeth" r="236" pathLength="80"/>
+        <circle class="bezel" r="228"/>
+        <path class="lume" d="M-18 -222H18L0 -193Z"/>
+        <text class="bezel-number" y="-192" transform="rotate(90)">15</text>
+        <text class="bezel-number" y="-192" transform="rotate(180)">30</text>
+        <text class="bezel-number" y="-192" transform="rotate(270)">45</text>
+
+        <!-- Dial -->
+        <circle class="dial" r="185"/>
+        <circle class="target" id="target" r="185" pathLength="360" transform="rotate(-102)"/>
+        <circle class="track" r="177"/>
+        <circle class="track" r="168"/>
+        <circle class="minutes" r="172.500" pathLength="60"/>
+        <circle class="hours" r="172.500" pathLength="12"/>
+        <path class="lume" d="M-17 -169H17L0 -135Z"/>
+        <g id="dots"></g>
+        <text class="name" y="-84">Stop-Watch</text>
+        <text class="automatic" y="-55">automatic</text>
+        <text class="depth" x="49" y="68">200m</text>
+
+        <!-- Power reserve gauge -->
+        <path class="gauge" d="M-101 38A54 54 0 0 0 -37 99"/>
+        <path class="gauge-ticks" d="M-100 37L-109 35M-101 55L-109 57M-94 72L-101 77M-81 87L-87 94M-63 97L-66 105M-37 98L-36 107"/>
+        <text class="gauge-number" x="-77" y="50">0</text>
+        <text class="gauge-number" x="-41" y="84">4</text>
+        <path class="gauge-needle" d="M-47 46L-60 87"/>
+        <circle class="second" cx="-47" cy="46" r="6"/>
+
+        <!-- Hands, all drawn pointing at twelve. script.js turns them -->
+        <g id="hour-hand">
+          <path class="stem" d="M0 16V-60"/>
+          <path class="lume-edge" d="M0 -46V-88" stroke-width="17"/>
+          <path class="lume-fill" d="M0 -46V-88" stroke-width="14"/>
+        </g>
+        <g id="minute-hand">
+          <path class="stem" d="M0 18V-70"/>
+          <path class="lume-edge" d="M0 -66V-146" stroke-width="14"/>
+          <path class="lume-fill" d="M0 -66V-146" stroke-width="11"/>
+        </g>
+        <g class="second" id="second-hand">
+          <path d="M-1.500 34V-170H1.500V34Z"/>
+          <circle cy="34" r="7"/>
+        </g>
+        <circle class="cap" r="9"/>
+        <circle class="second" r="4"/>
+      </svg>
+    </div>
+  </section>
+
+
+  <!-- ===== Project list =====
+       To add a project, copy one <li>...</li> block, paste it, and edit it.
+       Remove class="empty" once it has something real in it. -->
+  <section class="things" id="things">
+    <h2>Things I make</h2>
+    <ul>
+      <li>
+        <h3>Games</h3>
+        <p><a href="#play">Stop at twelve</a>, a timing game on a watch dial</p>
+      </li>
+      <li class="empty">
+        <h3>CAD</h3>
+        <p>First model goes here</p>
+      </li>
+      <li class="empty">
+        <h3>Photos</h3>
+        <p>First album goes here</p>
+      </li>
+      <li class="empty">
+        <h3>Writing</h3>
+        <p>First post goes here</p>
+      </li>
+    </ul>
+  </section>
+
+
+  <!-- ===== How a website works =====
+       Delete this whole section when you no longer need it. -->
+  <section class="how" id="how">
+    <h2>This page is three files</h2>
+    <p>Your browser downloads them and puts the page together. Take one away and see what's left.</p>
+
+    <div class="files">
+      <article>
+        <h3>index.html</h3>
+        <p>The content: headings, text, links, and the shapes of the watch.</p>
+        <pre><code>&lt;h1&gt;Hi, I'm Thomas.&lt;/h1&gt;</code></pre>
+        <p>Always on. Without it there's no page.</p>
+      </article>
+
+      <article>
+        <h3>style.css</h3>
+        <p>The look: colors, type, spacing. One line sets the dial color.</p>
+        <pre><code>--dial: <span id="dial-code">#1d1f21</span>;</code></pre>
+        <div class="swatches">
+          <button data-color="#1d1f21" style="background:#1d1f21" aria-label="Black dial"></button>
+          <button data-color="#1238c8" style="background:#1238c8" aria-label="Blue dial"></button>
+          <button data-color="#0f5c46" style="background:#0f5c46" aria-label="Green dial"></button>
+          <button data-color="#a3182c" style="background:#a3182c" aria-label="Red dial"></button>
+        </div>
+        <button id="css-switch">Turn CSS off</button>
+      </article>
+
+      <article>
+        <h3>script.js</h3>
+        <p>The behavior: it reads the clock, turns the hands and runs the game.</p>
+        <pre><code>turn(minuteHand, minutes * 6);</code></pre>
+        <button id="js-switch">Turn JavaScript off</button>
+        <p id="js-note">Then scroll up and look at the watch.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer>Made by Thomas. <a href="#">Back to top</a></footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
